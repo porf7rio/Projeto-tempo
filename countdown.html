@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meus Objetivos — João Vitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0a0a12;
+      --surface:   #12121f;
+      --border:    #1e1e32;
+      --text:      #e8e6f0;
+      --muted:     #6b6880;
+
+      /* cada aba tem sua cor-assinatura */
+      --c-escola:    #a78bfa;   /* violeta */
+      --c-cnh:       #34d399;   /* esmeralda */
+      --c-med:       #fb923c;   /* âmbar */
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── FUNDO ANIMADO ── */
+    .bg-grid {
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+    .bg-glow {
+      position: fixed; inset: 0; z-index: 0;
+      background: radial-gradient(ellipse 60% 50% at 50% -10%, rgba(139,92,246,.18) 0%, transparent 70%);
+      pointer-events: none;
+      transition: background .6s ease;
+    }
+
+    /* ── LAYOUT ── */
+    .wrapper {
+      position: relative; z-index: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 60px 24px 80px;
+    }
+
+    /* ── HEADER ── */
+    header { text-align: center; margin-bottom: 56px; }
+    .header-eyebrow {
+      display: inline-block;
+      font-family: 'Space Mono', monospace;
+      font-size: .72rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -.02em;
+    }
+    h1 span {
+      background: linear-gradient(135deg, #a78bfa 0%, #fb923c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .header-sub {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: .95rem;
+      font-weight: 300;
+    }
+
+    /* ── ABAS ── */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: .88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .25s ease;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      color: var(--bg);
+      font-weight: 700;
+    }
+    /* cores ativas por aba */
+    [data-tab="escola"].active  { background: var(--c-escola); box-shadow: 0 0 24px rgba(167,139,250,.35); }
+    [data-tab="cnh"].active     { background: var(--c-cnh);    box-shadow: 0 0 24px rgba(52,211,153,.35); }
+    [data-tab="med"].active     { background: var(--c-med);    box-shadow: 0 0 24px rgba(251,146,60,.35); }
+
+    /* ── PAINEL ── */
+    .panel { display: none; animation: fadeIn .35s ease; }
+    .panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── CARD PRINCIPAL ── */
+    .goal-card {
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px;
+      background: var(--surface);
+      position: relative;
+      overflow: hidden;
+    }
+    .goal-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      border-radius: 20px 20px 0 0;
+    }
+    [id="panel-escola"] .goal-card::before { background: var(--c-escola); }
+    [id="panel-cnh"]    .goal-card::before { background: var(--c-cnh); }
+    [id="panel-med"]    .goal-card::before { background: var(--c-med); }
+
+    .goal-icon {
+      font-size: 2.4rem;
+      margin-bottom: 16px;
+      line-height: 1;
+    }
+    .goal-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .goal-date {
+      font-family: 'Space Mono', monospace;
+      font-size: .8rem;
+      color: var(--muted);
+      margin-bottom: 36px;
+      letter-spacing: .06em;
+    }
+
+    /* ── COUNTDOWN GRID ── */
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+    .unit {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 10px;
+      text-align: center;
+      position: relative;
+    }
+    .unit-value {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 700;
+      line-height: 1;
+      display: block;
+      transition: color .4s;
+    }
+    .unit-label {
+      font-size: .7rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 8px;
+      display: block;
+    }
+    /* cor do número por aba */
+    [id="panel-escola"] .unit-value { color: var(--c-escola); }
+    [id="panel-cnh"]    .unit-value { color: var(--c-cnh); }
+    [id="panel-med"]    .unit-value { color: var(--c-med); }
+
+    /* ── BARRA DE PROGRESSO ── */
+    .progress-wrap { margin-bottom: 28px; }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+    .progress-label {
+      font-size: .8rem;
+      color: var(--muted);
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+    .progress-pct {
+      font-family: 'Space Mono', monospace;
+      font-size: .9rem;
+    }
+    .bar-bg {
+      height: 6px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 1.2s cubic-bezier(.22,1,.36,1);
+    }
+    [id="panel-escola"] .bar-fill { background: var(--c-escola); box-shadow: 0 0 10px rgba(167,139,250,.5); }
+    [id="panel-cnh"]    .bar-fill { background: var(--c-cnh);    box-shadow: 0 0 10px rgba(52,211,153,.5); }
+    [id="panel-med"]    .bar-fill { background: var(--c-med);    box-shadow: 0 0 10px rgba(251,146,60,.5); }
+
+    /* ── STAT PILLS ── */
+    .stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: .82rem;
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+    }
+    .stat-pill strong {
+      font-weight: 700;
+    }
+    [id="panel-escola"] .stat-pill strong { color: var(--c-escola); }
+    [id="panel-cnh"]    .stat-pill strong { color: var(--c-cnh); }
+    [id="panel-med"]    .stat-pill strong { color: var(--c-med); }
+
+    /* ── MENSAGEM MOTIVACIONAL ── */
+    .motivation {
+      margin-top: 28px;
+      padding: 18px 22px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: .88rem;
+      color: var(--muted);
+      line-height: 1.6;
+      font-style: italic;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      margin-top: 56px;
+      font-size: .78rem;
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+    }
+
+    /* ── RESPONSIVO ── */
+    @media (max-width: 560px) {
+      .tabs { flex-direction: column; }
+      .countdown { grid-template-columns: repeat(2, 1fr); }
+      .goal-card { padding: 28px 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow" id="bgGlow"></div>
+
+<div class="wrapper">
+
+  <header>
+    <span class="header-eyebrow">João Vitor Porfirio Piza · 3ºC</span>
+    <h1>Meus <span>Objetivos</span></h1>
+    <p class="header-sub">Cada segundo conta. Cada dia é progresso.</p>
+  </header>
+
+  <!-- ABAS -->
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="escola"  role="tab" aria-selected="true">🎓 Terminar a Escola</button>
+    <button class="tab-btn"        data-tab="cnh"     role="tab">🚗 Carteira de Motorista</button>
+    <button class="tab-btn"        data-tab="med"     role="tab">🩺 Medicina na Facul</button>
+  </div>
+
+  <!-- PAINEL 1 — ESCOLA -->
+  <div class="panel active" id="panel-escola" role="tabpanel">
+    <div class="goal-card">
+      <div class="goal-icon">🎓</div>
+      <div class="goal-title">Terminar o Ensino Médio</div>
+      <div class="goal-date">META · DEZEMBRO DE 2026</div>
+
+      <div class="countdown" id="cd-escola"></div>
+
+      <div class="progress-wrap">
+        <div class="progress-header">
+          <span class="progress-label">Progresso do ano</span>
+          <span class="progress-pct" id="pct-escola">—</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" id="bar-escola" style="width:0%"></div></div>
+      </div>
+
+      <div class="stats" id="stats-escola"></div>
+
+      <p class="motivation">
+        "A educação é a arma mais poderosa que você pode usar para mudar o mundo." — Nelson Mandela. O diploma é a porta. Você já está batendo nela.
+      </p>
+    </div>
+  </div>
+
+  <!-- PAINEL 2 — CNH -->
+  <div class="panel" id="panel-cnh" role="tabpanel">
+    <div class="goal-card">
+      <div class="goal-icon">🚗</div>
+      <div class="goal-title">Carteira de Motorista</div>
+      <div class="goal-date">META · JUNHO DE 2027</div>
+
+      <div class="countdown" id="cd-cnh"></div>
+
+      <div class="progress-wrap">
+        <div class="progress-header">
+          <span class="progress-label">Progresso</span>
+          <span class="progress-pct" id="pct-cnh">—</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" id="bar-cnh" style="width:0%"></div></div>
+      </div>
+
+      <div class="stats" id="stats-cnh"></div>
+
+      <p class="motivation">
+        Liberdade não se pede emprestada — ela se conquista. Em breve, a estrada será sua.
+      </p>
+    </div>
+  </div>
+
+  <!-- PAINEL 3 — MEDICINA -->
+  <div class="panel" id="panel-med" role="tabpanel">
+    <div class="goal-card">
+      <div class="goal-icon">🩺</div>
+      <div class="goal-title">Aprovação em Medicina</div>
+      <div class="goal-date">META · JULHO DE 2027</div>
+
+      <div class="countdown" id="cd-med"></div>
+
+      <div class="progress-wrap">
+        <div class="progress-header">
+          <span class="progress-label">Progresso</span>
+          <span class="progress-pct" id="pct-med">—</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" id="bar-med" style="width:0%"></div></div>
+      </div>
+
+      <div class="stats" id="stats-med"></div>
+
+      <p class="motivation">
+        Cada hora de estudo é uma consulta que você ainda vai fazer. O paciente do futuro já está esperando por você.
+      </p>
+    </div>
+  </div>
+
+  <footer>
+    atualizado em tempo real · fuso horário de Brasília (UTC−3)
+  </footer>
+
+</div>
+
+<script>
+  // ── DATAS ALVO ──
+  const TARGETS = {
+    escola: new Date('2026-12-15T00:00:00-03:00'),
+    cnh:    new Date('2027-06-15T00:00:00-03:00'),
+    med:    new Date('2027-07-15T00:00:00-03:00'),
+  };
+
+  // data de início (quando o "projeto" começou — 1 jan 2026)
+  const START = new Date('2026-01-01T00:00:00-03:00');
+
+  // cores do glow de fundo
+  const GLOWS = {
+    escola: 'radial-gradient(ellipse 60% 50% at 50% -10%, rgba(139,92,246,.22) 0%, transparent 70%)',
+    cnh:    'radial-gradient(ellipse 60% 50% at 50% -10%, rgba(52,211,153,.18) 0%, transparent 70%)',
+    med:    'radial-gradient(ellipse 60% 50% at 50% -10%, rgba(251,146,60,.20) 0%, transparent 70%)',
+  };
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function buildUnits(containerId, d, h, m, s) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el.innerHTML = `
+      <div class="unit"><span class="unit-value">${pad(d)}</span><span class="unit-label">Dias</span></div>
+      <div class="unit"><span class="unit-value">${pad(h)}</span><span class="unit-label">Horas</span></div>
+      <div class="unit"><span class="unit-value">${pad(m)}</span><span class="unit-label">Minutos</span></div>
+      <div class="unit"><span class="unit-value">${pad(s)}</span><span class="unit-label">Segundos</span></div>
+    `;
+  }
+
+  function buildStats(containerId, totalDays, totalWeeks, totalHours) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el.innerHTML = `
+      <div class="stat-pill"><strong>${totalDays}</strong> dias</div>
+      <div class="stat-pill"><strong>${totalWeeks}</strong> semanas</div>
+      <div class="stat-pill"><strong>${totalHours.toLocaleString('pt-BR')}</strong> horas</div>
+    `;
+  }
+
+  function tick() {
+    const now = new Date();
+
+    Object.entries(TARGETS).forEach(([key, target]) => {
+      const diff = target - now;
+      if (diff <= 0) {
+        buildUnits(`cd-${key}`, 0, 0, 0, 0);
+        document.getElementById(`pct-${key}`).textContent = '100%';
+        document.getElementById(`bar-${key}`).style.width = '100%';
+        buildStats(`stats-${key}`, 0, 0, 0);
+        return;
+      }
+
+      const totalSecs = Math.floor(diff / 1000);
+      const s = totalSecs % 60;
+      const totalMins = Math.floor(totalSecs / 60);
+      const m = totalMins % 60;
+      const totalHrs = Math.floor(totalMins / 60);
+      const h = totalHrs % 24;
+      const d = Math.floor(totalHrs / 24);
+      const weeks = Math.floor(d / 7);
+
+      buildUnits(`cd-${key}`, d, h, m, s);
+      buildStats(`stats-${key}`, d, weeks, totalHrs);
+
+      // progresso: de START até TARGET
+      const total = target - START;
+      const elapsed = now - START;
+      const pct = Math.max(0, Math.min(100, (elapsed / total) * 100));
+      const pctRounded = pct.toFixed(1);
+      document.getElementById(`pct-${key}`).textContent = `${pctRounded}%`;
+      document.getElementById(`bar-${key}`).style.width = `${pct}%`;
+    });
+  }
+
+  // ── ABAS ──
+  let activeTab = 'escola';
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      if (tab === activeTab) return;
+      activeTab = tab;
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+        b.setAttribute('aria-selected', b.dataset.tab === tab ? 'true' : 'false');
+      });
+      document.querySelectorAll('.panel').forEach(p => {
+        p.classList.toggle('active', p.id === `panel-${tab}`);
+      });
+
+      document.getElementById('bgGlow').style.background = GLOWS[tab];
+    });
+  });
+
+  // inicia
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>
